@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cold War 3.14 Vietnam Shootout</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  font-family: Arial, Helvetica, sans-serif;
+  background:#081018;
+  color:white;
+  text-align:center;
+}
+#game{
+  max-width:900px;
+  margin:auto;
+  background:#0b2f6a;
+  border-radius:16px;
+  padding:18px;
+}
+canvas{
+  background:#0b3d2e;
+  border-radius:10px;
+  margin-top:12px;
+}
+button{
+  padding:10px 16px;
+  font-size:16px;
+  border-radius:10px;
+  border:none;
+  margin:6px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.correct{background:#4caf50;}
+.wrong{background:#e53935;}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+<h2>⚽ Pompey vs Tottenham — Cold War 3.14 Review ⚽</h2>
+<h3 id="score">Pompey 0 — 0 Tottenham</h3>
+<p id="turn">Pompey to answer</p>
+
+<div id="questionBox">
+<p id="question">Click New Question</p>
+<div id="choices"></div>
+</div>
+
+<button onclick="newQuestion()">New Question</button>
+
+<canvas id="field" width="700" height="350"></canvas>
+<br>
+<button onclick="shoot()">Shoot!</button>
+
+<p id="result"></p>
+</div>
+
+<script>
+
+const QUESTION_BANK = [
+{
+q:"On August 7, 1964 Congress passed the ______ authorizing force without declaring war.",
+choices:["War Powers Act","Gulf of Tonkin resolution","SEATO Charter","Paris Peace Accords"],
+answer:1
+},
+{
+q:"First stage (1945–64) U.S. involvement was mainly…",
+choices:["Direct combat","Assistance to France then South Vietnam","Vietnamization","UN occupation"],
+answer:1
+},
+{
+q:"Second stage (1964–68) involved escalation from ~15,000 advisors to…",
+choices:["50,000 troops","150,000 troops","500,000 troops","1 million troops"],
+answer:2
+},
+{
+q:"Nixon’s final stage policy was called…",
+choices:["Containment","Rollback","Vietnamization","Détente"],
+answer:2
+},
+{
+q:"French defeat in 1954 occurred at…",
+choices:["Khe Sanh","Saigon","Dien Bien Phu","Hue"],
+answer:2
+},
+{
+q:"Division of Vietnam occurred at the ______ parallel.",
+choices:["13th","17th","38th","49th"],
+answer:1
+},
+{
+q:"Operation Rolling Thunder was…",
+choices:["Ground invasion","Naval blockade","Air bombing campaign","Peace talks"],
+answer:2
+},
+{
+q:"Tet Offensive occurred in…",
+choices:["1964","1965","1968","1972"],
+answer:2
+},
+{
+q:"Nixon’s advisor negotiating peace was…",
+choices:["Westmoreland","Kissinger","Cronkite","Giap"],
+answer:1
+},
+{
+q:"Paris Peace Accords signed in…",
+choices:["1970","1971","1973","1975"],
+answer:2
+}
+];
+
+let pompey=0;
+let spurs=0;
+let turn="Pompey";
+let currentQ=null;
+let canShoot=false;
+
+const canvas=document.getElementById("field");
+const ctx=canvas.getContext("2d");
+
+function updateScore(){
+document.getElementById("score").textContent=
+`Pompey ${pompey} — ${spurs} Tottenham`;
+document.getElementById("turn").textContent=
+turn+" to answer";
+}
+
+function newQuestion(){
+currentQ=QUESTION_BANK[Math.floor(Math.random()*QUESTION_BANK.length)];
+document.getElementById("question").textContent=currentQ.q;
+const choicesDiv=document.getElementById("choices");
+choicesDiv.innerHTML="";
+currentQ.choices.forEach((c,i)=>{
+const btn=document.createElement("button");
+btn.textContent=c;
+btn.onclick=()=>checkAnswer(i,btn);
+choicesDiv.appendChild(btn);
+});
+}
+
+function checkAnswer(i,btn){
+if(i===currentQ.answer){
+btn.className="correct";
+canShoot=true;
+document.getElementById("result").textContent="Correct! Take your shot!";
+}else{
+btn.className="wrong";
+canShoot=false;
+document.getElementById("result").textContent="Incorrect — turn switches.";
+turn=(turn==="Pompey")?"Tottenham":"Pompey";
+updateScore();
+}
+}
+
+function drawGoal(){
+ctx.clearRect(0,0,700,350);
+ctx.strokeStyle="white";
+ctx.strokeRect(200,40,300,120);
+ctx.fillStyle="white";
+ctx.fillRect(330,250,40,60);
+}
+drawGoal();
+
+function shoot(){
+if(!canShoot) return;
+
+const goal=Math.random()<0.6;
+
+if(goal){
+if(turn==="Pompey") pompey++;
+else spurs++;
+document.getElementById("result").textContent=turn+" SCORES!";
+}else{
+document.getElementById("result").textContent=turn+" MISSES!";
+}
+
+turn=(turn==="Pompey")?"Tottenham":"Pompey";
+canShoot=false;
+updateScore();
+}
+
+updateScore();
+
+</script>
+
+</body>
+</html>
